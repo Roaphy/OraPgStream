@@ -6,18 +6,18 @@ Built for **simplicity**, **control**, and **speed**, OraPgStream runs entirely 
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- ⚡ Fast to install — up and running in minutes  
-- 🔄 real-time CDC using Oracle LogMiner  
-- 🧠 SCN-based tracking for reliable replay
-- 📁 Schema‑level replication  
-- 🔒 Fully local — no external connections  
-- 🛠️ Simple and transparent architecture  
-- 🔁 Automatic resume from last processed state
-- ♻️ Resetlogs‑aware and SCN resetting for seamless replication
-- 📊 Applies changes in **batches** for better performance
-- 📦 Lightweight (Python-based, minimal dependencies)
+- Fast to install — up and running in minutes  
+- real-time CDC using Oracle LogMiner  
+- SCN-based tracking for reliable replay
+- Schema‑level replication  
+- Fully local — no external connections  
+- Simple and transparent architecture  
+- Automatic resume from last processed state
+- Resetlogs‑aware and SCN resetting for seamless replication
+- Applies changes in **batches** for better performance
+- Lightweight (Python-based, minimal dependencies)
 
 
 ## 🧩 How It Works
