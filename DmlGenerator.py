@@ -203,7 +203,7 @@ def fetch_reference_data(conn) -> dict:
     print(f"  Jobs:         {len(data['job_ids'])} found")
     print(f"  Managers:     {len(data['manager_ids'])} found")
     print(f"  Locations:    {len(data['location_ids'])} found")
-    print(f"  Max emp ID:   {data['max_employee_id']}")
+    print("  Max emp ID:   loaded from database")
 
     return data
 
