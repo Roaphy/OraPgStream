@@ -1,0 +1,44 @@
+# Clean-room OraPgStream configuration.
+# Never write a password in this file. Put each password in an environment
+# variable and name that variable here.
+#
+#   export ORACLE_PASSWORD='...'
+#   export PGPASSWORD='...'
+#
+# Start a fresh or resumed stream at the last saved SCN:
+#   state_dir and log_dir are local SQLite and log locations.
+
+oracle:
+  host: oracle.example.local
+  port: 1521
+  service: ORCLPDB1
+  user: cdc_user
+  password_env: ORACLE_PASSWORD
+  # Optional full connect string (for example a TCPS descriptor).
+  # When set, host/port/service are not used.
+  # dsn: "(DESCRIPTION=(ADDRESS=(PROTOCOL=TCPS)(HOST=...)(PORT=2484))(CONNECT_DATA=(SERVICE_NAME=...)))"
+
+postgres:
+  host: pg.example.local
+  port: 5432
+  database: target_db
+  user: cdc_app
+  password_env: PGPASSWORD
+  # Only encrypted modes are allowed: require, verify-ca, verify-full.
+  sslmode: verify-full
+  # Path to the CA certificate when the server certificate is private.
+  # sslrootcert: /etc/ssl/certs/pg-ca.pem
+
+# Oracle schema names to replicate. Use the exact name as stored in Oracle
+# (normally uppercase, for example HR).
+schemas:
+  - HR
+
+# Optional settings and their defaults:
+# state_dir: ~/ora2pg-cdc/cleanroom/state
+# log_dir: ~/ora2pg-cdc/cleanroom/log
+# batch_size: 500
+# poll_interval: 2
+# fingerprint_window: 100000
+# tracking_schema: orapgstream
+# max_fk_attempts: 10
