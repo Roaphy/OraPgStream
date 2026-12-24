@@ -89,33 +89,54 @@ echo "🗄 Initializing SQLite..."
 
 sqlite3 ~/ora2pg-cdc/state/state.db <<EOF
 
-CREATE TABLE scn_state (
-    last_scn INTEGER,
-    incarnation INTEGER DEFAULT 0
+PRAGMA journal_mode = WAL;
+
+BEGIN;
+
+-- Resume point. One row, written by the tool.
+CREATE TABLE IF NOT EXISTS scn_state (
+    last_scn    INTEGER,
+    incarnation INTEGER
 );
-CREATE TABLE applied_fingerprints (
-                fingerprint TEXT PRIMARY KEY,
-                applied_at  INTEGER NOT NULL,
-                scn         INTEGER NOT NULL
-            );
-CREATE TABLE fk_retry_queue (
-                id          INTEGER PRIMARY KEY AUTOINCREMENT,
-                scn         INTEGER NOT NULL,
-                xid         TEXT    NOT NULL,
-                owner       TEXT    NOT NULL,
-                tbl         TEXT    NOT NULL,
-                operation   TEXT    NOT NULL,
-                sql_redo    TEXT    NOT NULL,
-                fingerprint TEXT    NOT NULL UNIQUE,
-                attempt     INTEGER NOT NULL DEFAULT 0,
-                last_error  TEXT,
-                queued_at   INTEGER NOT NULL
-            , fk_attempts INTEGER NOT NULL DEFAULT 0, error_attempts INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE sqlite_sequence(name,seq);
 
+-- apply_after_scn and saved_scn.
+CREATE TABLE IF NOT EXISTS cdc_meta (
+    key   TEXT PRIMARY KEY,
+    value INTEGER
+);
 
-INSERT INTO scn_state (last_scn, incarnation)
-VALUES (0, 0);
+-- Row changes already applied (dedup window).
+CREATE TABLE IF NOT EXISTS applied_fingerprints (
+    fingerprint TEXT PRIMARY KEY,
+    applied_at  INTEGER NOT NULL,
+    scn         INTEGER NOT NULL
+);
+
+-- Rows waiting for their foreign-key parent.
+CREATE TABLE IF NOT EXISTS fk_retry_queue (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    scn         INTEGER NOT NULL,
+    xid         TEXT    NOT NULL,
+    owner       TEXT    NOT NULL,
+    tbl         TEXT    NOT NULL,
+    operation   TEXT    NOT NULL,
+    sql_redo    TEXT    NOT NULL,
+    fingerprint TEXT    NOT NULL UNIQUE,
+    attempt     INTEGER NOT NULL DEFAULT 0,
+    last_error  TEXT,
+    queued_at   INTEGER NOT NULL
+);
+
+-- One row per applied Oracle transaction, checked against PostgreSQL after a crash.
+CREATE TABLE IF NOT EXISTS applied_commits (
+    xid        TEXT    NOT NULL,
+    commit_scn INTEGER NOT NULL,
+    pg_txid    INTEGER NOT NULL,
+    PRIMARY KEY (xid, commit_scn)
+);
+
+COMMIT;
+
 EOF
 
 echo "✅ SQLite ready"
