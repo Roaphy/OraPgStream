@@ -43,7 +43,7 @@ import argparse
 import signal
 import sys
 import threading
-from datetime import datetime, date
+from datetime import datetime
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -573,6 +573,7 @@ def run(args):
             try:
                 conn.rollback()
             except Exception:
+                # Best effort rollback; the error is reported below.
                 pass
             stats.record("error")
             if not args.quiet:
