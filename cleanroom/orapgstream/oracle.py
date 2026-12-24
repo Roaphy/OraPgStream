@@ -248,6 +248,7 @@ class OracleSource:
             try:
                 self._conn.close()
             except Exception:
+                # Best effort close; the connection is being discarded.
                 pass
             self._conn = None
 
@@ -317,5 +318,6 @@ class OracleSource:
                 with conn.cursor() as cur:
                     cur.execute(_END_LOGMNR)
             except Exception:
+                # Best effort clean-up; keep the read result or original error.
                 pass
         return [_to_log_row(row) for row in raw_rows]

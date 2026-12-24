@@ -276,6 +276,7 @@ class PgApplier:
             try:
                 conn.close()
             except Exception:
+                # Best effort close; keep the original error.
                 pass
             raise ApplyError(
                 f"cannot prepare PostgreSQL tracking table: {_describe_error(exc)}"
@@ -288,6 +289,7 @@ class PgApplier:
             try:
                 self._conn.close()
             except Exception:
+                # Best effort close; the connection is being discarded.
                 pass
             self._conn = None
 
@@ -363,6 +365,7 @@ class PgApplier:
             try:
                 conn.rollback()
             except Exception:
+                # Best effort rollback; keep the original apply error.
                 pass
             raise ApplyError(
                 f"apply failed: xid={txn.xid} commit_scn={txn.commit_scn} "
@@ -471,6 +474,7 @@ class PgApplier:
                 try:
                     conn.rollback()
                 except Exception:
+                    # Best effort rollback; record the retry error below.
                     pass
                 state_code = _sqlstate(exc)
                 attempts = item.attempt + 1
