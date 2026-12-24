@@ -1,13 +1,13 @@
 #!/bin/bash
 
-echo "🚀 Starting CDC Tool Installer..."
+echo "Starting CDC Tool Installer..."
 echo "================================="
 
 # -------------------------------
 # Helper: ask yes/no
 # -------------------------------
 ask_install() {
-    read -p "👉 $1 is missing. Install it? (y/n): " choice
+    read -p "$1 is missing. Install it? (y/n): " choice
     case "$choice" in
         y|Y ) return 0 ;;
         * ) return 1 ;;
@@ -22,35 +22,35 @@ check_cmd() {
 }
 
 # -------------------------------
-# 1️⃣ SYSTEM PACKAGES
+# 1. SYSTEM PACKAGES
 # -------------------------------
-echo "🔍 Checking system packages..."
+echo "Checking system packages..."
 
 PACKAGES=("python3" "git" "gcc")
 
 for pkg in "${PACKAGES[@]}"; do
     if ! check_cmd "$pkg"; then
-        echo "❌ $pkg not found"
+        echo "$pkg not found"
         if ask_install "$pkg"; then
             sudo apt update
             sudo apt install -y $pkg
         else
-            echo "⚠ Skipping $pkg"
+            echo "Skipping $pkg"
         fi
     else
-        echo "✅ $pkg found"
+        echo "$pkg found"
     fi
 done
 
 # -------------------------------
-# 2️⃣ PYTHON VENV
+# 2. PYTHON VENV
 # -------------------------------
 if ! check_cmd "python3"; then
-    echo "❌ Python3 required. Exiting."
+    echo "Python3 required. Exiting."
     exit 1
 fi
 
-echo "🐍 Setting up virtual environment..."
+echo "Setting up virtual environment..."
 
 if [ ! -d "venv" ]; then
     python3 -m venv venv
@@ -61,19 +61,19 @@ source venv/bin/activate
 pip install --upgrade pip
 pip install oracledb psycopg2-binary pyyaml sqlparse
 
-echo "✅ Python environment ready"
+echo "Python environment ready"
 
 
-# 3️⃣ Export environment
+# 3. Export environment
 export LD_LIBRARY_PATH=$ORACLE_PATH
 export PATH=$PATH:$ORACLE_PATH
 
-echo "✅ Oracle environment configured"
+echo "Oracle environment configured"
 
 # -------------------------------
-# 4️⃣ CREATE PROJECT STRUCTURE
+# 4. CREATE PROJECT STRUCTURE
 # -------------------------------
-echo "📁 Creating project structure..."
+echo "Creating project structure..."
 
 mkdir -p ~/ora2pg-cdc/{orchestrator,cdc_engine,state,config}
 tar -xzvf OraPgStream.tar.gz
@@ -83,9 +83,9 @@ mv main.py ~/ora2pg-cdc/orchestrator/
 cd ~/ora2pg-cdc
 
 # -------------------------------
-# 5️⃣ SQLITE INIT
+# 5. SQLITE INIT
 # -------------------------------
-echo "🗄 Initializing SQLite..."
+echo "Initializing SQLite..."
 
 sqlite3 ~/ora2pg-cdc/state/state.db <<EOF
 
@@ -139,13 +139,13 @@ COMMIT;
 
 EOF
 
-echo "✅ SQLite ready"
+echo "SQLite ready"
 
 # -------------------------------
-# 6️⃣ ORACLE CONNECTION
+# 6. ORACLE CONNECTION
 # -------------------------------
 echo ""
-echo "🔗 Oracle Connection Setup"
+echo "Oracle Connection Setup"
 echo "--------------------------"
 
 read -p "Oracle Host: " ORA_HOST
@@ -158,10 +158,10 @@ read -s -p "Oracle Password: " ORA_PASS
 echo ""
 
 # -------------------------------
-# 7️⃣ POSTGRES CONNECTION
+# 7. POSTGRES CONNECTION
 # -------------------------------
 echo ""
-echo "🐘 PostgreSQL Connection Setup"
+echo "PostgreSQL Connection Setup"
 echo "------------------------------"
 
 read -p "Postgres Host: " PG_HOST
@@ -175,9 +175,9 @@ echo ""
 
 
 # -------------------------------
-# 8️⃣ SAVE CONFIG
+# 8. SAVE CONFIG
 # -------------------------------
-echo "💾 Saving configuration..."
+echo "Saving configuration..."
 
 cat > config/config.yaml <<EOF
 oracle:
@@ -213,12 +213,12 @@ while [[ "${schema,,}" != "no" ]]; do
 done
 
 
-echo "✅ Config saved at config/config.yaml"
+echo "Config saved at config/config.yaml"
 
 # -------------------------------
-# 9️⃣ TEST CONNECTIONS
+# 9. TEST CONNECTIONS
 # -------------------------------
-echo "🧪 Testing connections..."
+echo "Testing connections..."
 
 python <<EOF
 import oracledb
@@ -228,7 +228,7 @@ import sys
 oracle_ok = False
 pg_ok = False
 
-print("🔌 Testing Oracle connection...")
+print("Testing Oracle connection...")
 
 try:
     conn = oracledb.connect(
@@ -236,18 +236,18 @@ try:
         password="$ORA_PASS",
         dsn="$ORA_HOST:$ORA_PORT/$ORA_SERVICE"
     )
-    print("✅ Oracle connection successful")
+    print("Oracle connection successful")
     conn.close()
     oracle_ok = True
 except Exception as e:
-    print("❌ Oracle connection failed")
-    print("👉 Possible causes:")
+    print("Oracle connection failed")
+    print("Possible causes:")
     print("   - Wrong credentials")
     print("   - Oracle service not reachable")
     print("   - Network issue (check host/port)")
     print(f"   Error: {e}")
 
-print("\n🔌 Testing PostgreSQL connection...")
+print("\nTesting PostgreSQL connection...")
 
 try:
     conn = psycopg2.connect(
@@ -257,12 +257,12 @@ try:
         user="$PG_USER",
         password="$PG_PASS"
     )
-    print("✅ PostgreSQL connection successful")
+    print("PostgreSQL connection successful")
     conn.close()
     pg_ok = True
 except Exception as e:
-    print("❌ PostgreSQL connection failed")
-    print("👉 Possible causes:")
+    print("PostgreSQL connection failed")
+    print("Possible causes:")
     print("   - Wrong credentials")
     print("   - PostgreSQL not reachable")
     print("   - Network issue (check host/port)")
@@ -272,11 +272,11 @@ except Exception as e:
 print("\n=================================")
 
 if oracle_ok and pg_ok:
-    print("🎉 Step completed successfully!")
+    print("Step completed successfully!")
     sys.exit(0)
 else:
-    print("⚠️ Setup completed with errors.")
-    print("👉 Please fix the connection issues and re-run the installer.")
+    print("Setup completed with errors.")
+    print("Please fix the connection issues and re-run the installer.")
     sys.exit(1)
 
 EOF
@@ -288,4 +288,4 @@ echo ""
 echo "================================="
 echo "Installation finished!"
 echo "Next step:"
-echo "👉 Run your CDC tool"
+echo "Run your CDC tool"

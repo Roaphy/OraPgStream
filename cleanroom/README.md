@@ -118,7 +118,7 @@ old fingerprint window. Stop the stream before you change `schemas`.
 
 Supported input: one `INSERT ... VALUES`, `UPDATE` or `DELETE` statement per
 `SQL_REDO` row. Identifiers are quoted; unquoted Oracle identifiers become
-lowercase PostgreSQL identifiers (`HR.EMP` → `"hr"."emp"`), quoted identifiers
+lowercase PostgreSQL identifiers (`HR.EMP` -> `"hr"."emp"`), quoted identifiers
 keep their exact spelling.
 
 Rewrites performed on the syntax tree:
@@ -140,7 +140,7 @@ Rewrites performed on the syntax tree:
 | `ROWID = '...'` in `WHERE` | dropped, only if another predicate remains |
 | alias-qualified `SET alias.col` | qualifier removed |
 
-Format masks are converted for PostgreSQL (`DD-MON-YYYY`, `FF6` → `US`, and
+Format masks are converted for PostgreSQL (`DD-MON-YYYY`, `FF6` -> `US`, and
 so on). Unknown Oracle functions are passed through unchanged; if PostgreSQL
 rejects one, the stream stops, logs metadata to `error.log`, and leaves the SCN
 where it is. Fix the target or the translation before you resume.
