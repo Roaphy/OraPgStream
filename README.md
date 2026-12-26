@@ -108,3 +108,14 @@ To stop replication safely, press `Ctrl+C`.
 > **Note:** Self-managed deployments may require additional infrastructure and operational resources such as servers, storage, monitoring, maintenance, and platform administration. OraPgStream requires no external streaming infrastructure.
 
 
+
+---
+
+## License
+
+This project is licensed under the Apache License, Version 2.0. See `LICENSE`.
+
+Copyright 2026 Mustafa Hassan.
+
+OraPgStream is forked from `Desho-1/OraPgStream`. Mustafa Hassan is the
+owner and copyright holder.
