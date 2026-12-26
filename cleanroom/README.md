@@ -165,3 +165,12 @@ yet. Test it on a lab copy before you use it with real data.
 - `error.log` — connection, LogMiner, apply and retry errors (codes only).
 - `corrupt_data.log` — rows skipped because they are unsafe, incomplete or
   could not be applied after the retry limit.
+
+---
+
+## License
+
+This clean-room implementation is licensed under the Apache License, Version 2.0.
+See `../LICENSE`.
+
+Copyright 2026 Mustafa Hassan.
