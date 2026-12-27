@@ -139,7 +139,10 @@ Limits: no DDL replication, no `UPDATE ... FROM`, no `INSERT ... SELECT`, no Ora
 
 ## Tests
 
+Install the runtime packages from [`cleanroom/requirements.txt`](cleanroom/requirements.txt) and the test dependency pinned in the `dev` extra of [`cleanroom/pyproject.toml`](cleanroom/pyproject.toml), then run:
+
 ```bash
+pip install -r cleanroom/requirements.txt pytest==9.2.0
 python -m pytest cleanroom/tests
 ```
 

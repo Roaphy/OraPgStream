@@ -25,7 +25,9 @@ from .oracle import OracleSource, SourceError
 from .state import StateStore
 
 
-def _log_activity(loggers: Loggers, prefix: str, stats: ApplyStats, last_scn: int) -> None:
+def _log_activity(
+    loggers: Loggers, prefix: str, stats: ApplyStats, last_scn: int
+) -> None:
     loggers.alert.info(
         "%s xids=%d changes=%d skipped=%d quarantined=%d fk_queued=%d "
         "retries_applied=%d retries_waiting=%d retries_dropped=%d last_scn=%d",

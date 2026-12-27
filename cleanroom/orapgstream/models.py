@@ -20,9 +20,11 @@ import hashlib
 from dataclasses import dataclass
 
 
-def make_fingerprint(xid: str, owner: str, table: str, operation: str, sql_redo: str) -> str:
+def make_fingerprint(
+    xid: str, owner: str, table: str, operation: str, sql_redo: str
+) -> str:
     """Stable change fingerprint, same input fields as the documented design."""
-    raw = f"{xid}|{owner}|{table}|{operation}|{sql_redo}".encode("utf-8")
+    raw = f"{xid}|{owner}|{table}|{operation}|{sql_redo}".encode()
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -38,7 +40,9 @@ class RawChange:
     sql_redo: str
 
     def fingerprint(self) -> str:
-        return make_fingerprint(self.xid, self.owner, self.table, self.operation, self.sql_redo)
+        return make_fingerprint(
+            self.xid, self.owner, self.table, self.operation, self.sql_redo
+        )
 
 
 @dataclass(frozen=True)

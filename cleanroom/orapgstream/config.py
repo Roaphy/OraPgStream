@@ -124,16 +124,24 @@ def _optional_text(section: dict[str, Any], key: str, where: str) -> str | None:
     return value.strip()
 
 
-def _port(section: dict[str, Any], key: str, where: str, default: int | None) -> int | None:
+def _port(
+    section: dict[str, Any], key: str, where: str, default: int | None
+) -> int | None:
     if key not in section or section[key] is None:
         return default
     value = section[key]
-    if isinstance(value, bool) or not isinstance(value, int) or not (1 <= value <= 65535):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or not (1 <= value <= 65535)
+    ):
         raise _fail(f"{where}.{key} must be a port number between 1 and 65535")
     return value
 
 
-def _read_password(section: dict[str, Any], where: str, default_env: str) -> tuple[str, str]:
+def _read_password(
+    section: dict[str, Any], where: str, default_env: str
+) -> tuple[str, str]:
     """Return (env var name, secret). A literal password key is refused."""
     for forbidden in ("password", "passwd", "pwd", "secret"):
         if forbidden in section:
@@ -143,7 +151,9 @@ def _read_password(section: dict[str, Any], where: str, default_env: str) -> tup
             )
     env_name = section.get("password_env", default_env)
     if not isinstance(env_name, str) or not env_name.strip():
-        raise _fail(f"{where}.password_env must be a non-empty environment variable name")
+        raise _fail(
+            f"{where}.password_env must be a non-empty environment variable name"
+        )
     env_name = env_name.strip()
     value = os.environ.get(env_name)
     if not value:
@@ -171,7 +181,9 @@ def load_config(path: str | os.PathLike[str] | None = None) -> AppConfig:
     try:
         text = config_path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise _fail(f"cannot read config file {config_path}: {type(exc).__name__}") from exc
+        raise _fail(
+            f"cannot read config file {config_path}: {type(exc).__name__}"
+        ) from exc
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
@@ -243,9 +255,15 @@ def load_config(path: str | os.PathLike[str] | None = None) -> AppConfig:
         schemas.append(name)
 
     state_dir = (
-        _text_or_path(data["state_dir"], "state_dir") if "state_dir" in data else DEFAULT_STATE_DIR
+        _text_or_path(data["state_dir"], "state_dir")
+        if "state_dir" in data
+        else DEFAULT_STATE_DIR
     )
-    log_dir = _text_or_path(data["log_dir"], "log_dir") if "log_dir" in data else DEFAULT_LOG_DIR
+    log_dir = (
+        _text_or_path(data["log_dir"], "log_dir")
+        if "log_dir" in data
+        else DEFAULT_LOG_DIR
+    )
 
     poll_interval = data.get("poll_interval", 2.0)
     if (

@@ -105,9 +105,7 @@ def test_missing_environment_variable(tmp_path, monkeypatch):
 
 
 def test_literal_password_is_refused(tmp_path, monkeypatch):
-    path = write_config(
-        tmp_path, monkeypatch, oracle={"password": "plain-text-secret"}
-    )
+    path = write_config(tmp_path, monkeypatch, oracle={"password": "plain-text-secret"})
     with pytest.raises(ConfigError) as info:
         load_config(path)
     assert "password_env" in str(info.value)
