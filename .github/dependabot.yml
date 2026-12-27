@@ -1,0 +1,26 @@
+version: 2
+
+# Weekly Dependabot updates for SHA-pinned GitHub Actions and Python
+# dependencies. Dependabot reads the version comment (for example "# v7.0.1")
+# next to each pinned SHA and opens pull requests with the new version and
+# commit SHA.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: pip
+    directory: /cleanroom
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
