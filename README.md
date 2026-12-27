@@ -7,8 +7,8 @@ OraPgStream runs in your own environment. It needs only your Oracle and PostgreS
 ## Supported versions
 
 - **Python:** 3.10+ (the current dependencies require Python 3.10 or newer).
-- **Oracle Database:** TODO(@Desho-1) — the supported version range is not confirmed in the repository. LogMiner and `V$LOGMNR_CONTENTS` are required.
-- **PostgreSQL:** TODO(@Desho-1) — the supported version range is not confirmed in the repository. The apply engine uses `pg_current_xact_id()`.
+- **Oracle Database:** Exact supported version range is not yet confirmed against a live instance. Requires LogMiner and `V$LOGMNR_CONTENTS` (note: current code uses `CONTINUOUS_MINE`).
+- **PostgreSQL:** Exact supported version range is not yet confirmed against a live instance. The apply engine uses `pg_current_xact_id()` (available in PostgreSQL 13+).
 
 ## Key features
 
