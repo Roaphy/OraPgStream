@@ -79,7 +79,15 @@ def test_commit_for_other_schema_xid_is_ignored():
 
 def test_long_sql_fragments_are_joined():
     rows = [
-        row(10, "X1", "INSERT", sql="INSERT INTO T VALUES ('part1", csf=1, rs_id="R1", ssn=1),
+        row(
+            10,
+            "X1",
+            "INSERT",
+            sql="INSERT INTO T VALUES ('part1",
+            csf=1,
+            rs_id="R1",
+            ssn=1,
+        ),
         row(10, "X1", "INSERT", sql="part2", csf=1, rs_id="R1", ssn=1),
         row(10, "X1", "INSERT", sql="part3')", csf=0, rs_id="R1", ssn=1),
         row(11, "X1", "COMMIT", owner=None, table=None, sql=None),
@@ -128,7 +136,9 @@ def test_missing_metadata_is_reported_as_corrupt():
 
 
 def test_to_log_row_handles_raw_xid_and_lower_operation():
-    converted = _to_log_row((10, b"\x00\x01\xab", "insert", "HR", "EMP", "SQL", 0, "R1", 3))
+    converted = _to_log_row(
+        (10, b"\x00\x01\xab", "insert", "HR", "EMP", "SQL", 0, "R1", 3)
+    )
     assert converted.xid == "0001AB"
     assert converted.operation == "INSERT"
     assert converted.scn == 10

@@ -19,11 +19,11 @@ from pathlib import Path
 import pytest
 
 from orapgstream.applier import (
+    ApplyError,
     PgApplier,
-    encode_statement,
     decode_statement,
+    encode_statement,
 )
-from orapgstream.applier import ApplyError
 from orapgstream.config import PostgresConfig
 from orapgstream.logs import setup_logging
 from orapgstream.models import RawChange, Transaction
@@ -38,7 +38,7 @@ class FakeDbError(Exception):
 
 
 class FakeCursor:
-    def __init__(self, conn: "FakeConnection"):
+    def __init__(self, conn: FakeConnection):
         self.conn = conn
         self._one = None
 
@@ -133,7 +133,7 @@ def dml_calls(fake: FakeConnection):
     return [
         (sql, params)
         for sql, params in fake.executed
-        if sql.startswith(("INSERT INTO \"HR\"", "UPDATE \"HR\"", "DELETE FROM \"HR\""))
+        if sql.startswith(('INSERT INTO "HR"', 'UPDATE "HR"', 'DELETE FROM "HR"'))
     ]
 
 
@@ -277,7 +277,7 @@ def test_unsafe_statement_is_quarantined_and_other_changes_apply(tmp_path):
 
 def test_non_fk_error_stops_apply_without_advancing_state(tmp_path):
     def fail(sql, params):
-        return sql.startswith("INSERT INTO \"HR\"")
+        return sql.startswith('INSERT INTO "HR"')
 
     fake = FakeConnection(fail=fail, fail_code="42P01")
     applier, state, fake, log_dir = make_applier(tmp_path, fake)
@@ -305,7 +305,13 @@ def test_apply_changes_in_batches_keeps_all_transactions(tmp_path):
         Transaction(
             xid=f"X{i}",
             commit_scn=100 + i,
-            changes=(change(f'INSERT INTO "HR"."EMP" ("ID") VALUES ({i})', scn=10 + i, xid=f"X{i}"),),
+            changes=(
+                change(
+                    f'INSERT INTO "HR"."EMP" ("ID") VALUES ({i})',
+                    scn=10 + i,
+                    xid=f"X{i}",
+                ),
+            ),
         )
         for i in range(3)
     ]
@@ -332,4 +338,6 @@ def test_statement_payload_roundtrip_preserves_values():
     decoded = decode_statement(payload)
     assert decoded == statement
     with pytest.raises(ValueError):
-        decode_statement('{"operation":"INSERT","owner":"HR","table":"T","sql":"SELECT 1","params":[]}')
+        decode_statement(
+            '{"operation":"INSERT","owner":"HR","table":"T","sql":"SELECT 1","params":[]}'
+        )

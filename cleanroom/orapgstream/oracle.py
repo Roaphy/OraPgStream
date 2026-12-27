@@ -63,9 +63,7 @@ class PollResult:
     end_scn: int
 
 
-def group_log_rows(
-    rows: list[LogRow], start_scn: int, end_scn: int
-) -> PollResult:
+def group_log_rows(rows: list[LogRow], start_scn: int, end_scn: int) -> PollResult:
     """Group LogMiner rows into completed transactions.
 
     The returned safe_scn is below the first SCN of every transaction that has

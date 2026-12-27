@@ -28,9 +28,10 @@ Safety rules:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from typing import Any, Iterable
+from typing import Any
 
 import sqlglot
 from sqlglot import exp
@@ -178,6 +179,7 @@ def _mask_to_pg(mask: str) -> str:
 # Syntax-tree helpers
 # ---------------------------------------------------------------------------
 
+
 def _as_text(node: exp.Expression) -> exp.Expression:
     return exp.cast(node.copy(), "text")
 
@@ -202,7 +204,10 @@ def _rewrite_functions(node: exp.Expression) -> exp.Expression:
         mask = _require_string_literal(fmt, "TO_DATE format")
         return exp.Anonymous(
             this="to_date",
-            expressions=[_as_text(source), exp.Literal.string(_strftime_mask_to_pg(mask))],
+            expressions=[
+                _as_text(source),
+                exp.Literal.string(_strftime_mask_to_pg(mask)),
+            ],
         )
 
     if isinstance(node, exp.StrToTime):
@@ -213,7 +218,10 @@ def _rewrite_functions(node: exp.Expression) -> exp.Expression:
         mask = _require_string_literal(fmt, "TO_TIMESTAMP format")
         return exp.Anonymous(
             this="to_timestamp",
-            expressions=[_as_text(source), exp.Literal.string(_strftime_mask_to_pg(mask))],
+            expressions=[
+                _as_text(source),
+                exp.Literal.string(_strftime_mask_to_pg(mask)),
+            ],
         )
 
     if isinstance(node, exp.Systimestamp):
@@ -300,7 +308,9 @@ def _rewrite_functions(node: exp.Expression) -> exp.Expression:
                         exp.Literal.string(_oracle_mask_to_pg(mask)),
                     ],
                 )
-            raise UnsupportedStatementError("TO_TIMESTAMP argument count is not supported")
+            raise UnsupportedStatementError(
+                "TO_TIMESTAMP argument count is not supported"
+            )
 
         if name == "TO_TIMESTAMP_TZ":
             if len(args) == 1:
@@ -324,7 +334,9 @@ def _rewrite_functions(node: exp.Expression) -> exp.Expression:
             return exp.Case(
                 ifs=[
                     exp.If(
-                        this=exp.Not(this=exp.Is(this=args[0].copy(), expression=exp.Null())),
+                        this=exp.Not(
+                            this=exp.Is(this=args[0].copy(), expression=exp.Null())
+                        ),
                         true=args[1].copy(),
                     )
                 ],
@@ -351,7 +363,9 @@ def _rewrite_decode(node: exp.DecodeCase) -> exp.Expression:
         search, result = rest[0], rest[1]
         rest = rest[2:]
         if isinstance(search, exp.Null):
-            condition: exp.Expression = exp.Is(this=operand.copy(), expression=exp.Null())
+            condition: exp.Expression = exp.Is(
+                this=operand.copy(), expression=exp.Null()
+            )
         elif isinstance(search, exp.Literal):
             condition = exp.EQ(this=operand.copy(), expression=search.copy())
         else:
@@ -401,7 +415,9 @@ def _rewrite_bottom_up(node: exp.Expression, fn) -> exp.Expression:
             node.set(
                 key,
                 [
-                    _rewrite_bottom_up(item, fn) if isinstance(item, exp.Expression) else item
+                    _rewrite_bottom_up(item, fn)
+                    if isinstance(item, exp.Expression)
+                    else item
                     for item in value
                 ],
             )
@@ -477,7 +493,9 @@ def _table_parts(table: exp.Expression) -> tuple[str | None, str]:
     if not isinstance(table.this, exp.Identifier) or not table.name:
         raise UnsupportedStatementError("target table name is not valid")
     if table.args.get("catalog"):
-        raise UnsupportedStatementError("catalog-qualified table names are not supported")
+        raise UnsupportedStatementError(
+            "catalog-qualified table names are not supported"
+        )
     owner = table.db or None
     return owner, table.name
 
@@ -560,7 +578,9 @@ def _prepare_update(tree: exp.Update) -> tuple[str | None, str, exp.Expression]:
     if not assignments:
         raise UnsupportedStatementError("UPDATE has no assignments")
     for assignment in assignments:
-        if not isinstance(assignment, exp.EQ) or not isinstance(assignment.this, exp.Column):
+        if not isinstance(assignment, exp.EQ) or not isinstance(
+            assignment.this, exp.Column
+        ):
             raise UnsupportedStatementError("UPDATE assignment is not a plain column")
         # PostgreSQL does not allow a table qualifier on the left side of SET.
         assignment.this.set("table", None)

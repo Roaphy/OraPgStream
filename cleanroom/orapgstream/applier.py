@@ -29,9 +29,10 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Callable
+from typing import Any
 
 from .config import PostgresConfig
 from .logs import Loggers
@@ -57,7 +58,7 @@ class ApplyStats:
     retries_waiting: int = 0
     retries_dropped: int = 0
 
-    def merge(self, other: "ApplyStats") -> None:
+    def merge(self, other: ApplyStats) -> None:
         self.transactions += other.transactions
         self.applied_changes += other.applied_changes
         self.skipped_changes += other.skipped_changes
@@ -83,6 +84,7 @@ class ApplyStats:
 # ---------------------------------------------------------------------------
 # Parameter codec for the local retry queue
 # ---------------------------------------------------------------------------
+
 
 def _encode_param(value: Any) -> list[Any]:
     if value is None:
@@ -195,6 +197,7 @@ def decode_statement(payload: str) -> PreparedStatement:
 # Error helpers (metadata only)
 # ---------------------------------------------------------------------------
 
+
 def _sqlstate(exc: BaseException) -> str:
     code = getattr(exc, "pgcode", None)
     if code is None:
@@ -224,6 +227,7 @@ def _quote_identifier(name: str) -> str:
 # Applier
 # ---------------------------------------------------------------------------
 
+
 class PgApplier:
     def __init__(
         self,
@@ -242,9 +246,7 @@ class PgApplier:
         self.max_fk_attempts = max(1, int(max_fk_attempts))
         self.fingerprint_window = max(1, int(fingerprint_window))
         self._tracking_schema = _quote_identifier(tracking_schema)
-        self._tracking_table = (
-            f"{self._tracking_schema}.\"applied_transactions\""
-        )
+        self._tracking_table = f'{self._tracking_schema}."applied_transactions"'
         self._connect_factory = connect_factory
         self._conn: Any = None
 
@@ -347,8 +349,8 @@ class PgApplier:
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    f"INSERT INTO {self._tracking_table} (\"xid\", \"commit_scn\") "
-                    "VALUES (%s, %s) ON CONFLICT (\"xid\", \"commit_scn\") DO NOTHING "
+                    f'INSERT INTO {self._tracking_table} ("xid", "commit_scn") '
+                    'VALUES (%s, %s) ON CONFLICT ("xid", "commit_scn") DO NOTHING '
                     "RETURNING 1",
                     (txn.xid, txn.commit_scn),
                 )
@@ -425,7 +427,9 @@ class PgApplier:
         return stats
 
     def apply_changes_in_batches(
-        self, transactions: list[Transaction] | tuple[Transaction, ...], batch_size: int = 500
+        self,
+        transactions: list[Transaction] | tuple[Transaction, ...],
+        batch_size: int = 500,
     ) -> ApplyStats:
         if batch_size < 1:
             raise ValueError("batch_size must be at least 1")

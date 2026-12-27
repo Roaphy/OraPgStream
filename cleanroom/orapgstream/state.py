@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import sqlite3
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 
 @dataclass(frozen=True)
@@ -126,7 +126,8 @@ class StateStore:
 
     def set_last_scn(self, scn: int, incarnation: int = 0) -> None:
         cursor = self._write(
-            "UPDATE scn_state SET last_scn = ?, incarnation = ?", (int(scn), int(incarnation))
+            "UPDATE scn_state SET last_scn = ?, incarnation = ?",
+            (int(scn), int(incarnation)),
         )
         if cursor.rowcount == 0:
             self._write(
@@ -135,8 +136,12 @@ class StateStore:
             )
 
     def get_meta(self, key: str) -> int | None:
-        row = self._conn.execute("SELECT value FROM cdc_meta WHERE key = ?", (key,)).fetchone()
-        return int(row["value"]) if row is not None and row["value"] is not None else None
+        row = self._conn.execute(
+            "SELECT value FROM cdc_meta WHERE key = ?", (key,)
+        ).fetchone()
+        return (
+            int(row["value"]) if row is not None and row["value"] is not None else None
+        )
 
     def set_meta(self, key: str, value: int) -> None:
         self._write(
@@ -250,8 +255,12 @@ class StateStore:
     # -- status (metadata only) --------------------------------------------
 
     def status(self) -> dict:
-        row = self._conn.execute("SELECT COUNT(*) AS n FROM applied_fingerprints").fetchone()
-        commit_row = self._conn.execute("SELECT COUNT(*) AS n FROM applied_commits").fetchone()
+        row = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM applied_fingerprints"
+        ).fetchone()
+        commit_row = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM applied_commits"
+        ).fetchone()
         return {
             "last_scn": self.get_last_scn(),
             "fingerprints": int(row["n"]),
