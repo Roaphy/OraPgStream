@@ -1,0 +1,19 @@
+name: Roaphy Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Roaphy Gate
+    permissions:
+      contents: read
+    uses: Roaphy/.github/.github/workflows/reusable-roaphy-gate.yml@c4e45b77d01b3787fb97b35627b4a31f52472d1e
+    with:
+      strict: false
