@@ -52,7 +52,7 @@ LogMiner dictionary) is the same as described in the root `README.md`.
 ## Files
 
 ```
-cleanroom/
+internal/cleanroom/
   orapgstream/
     config.py      load YAML, read secrets from environment, validate
     translate.py   Oracle SQL tree -> parameterized PostgreSQL statement
@@ -76,7 +76,7 @@ Use a virtual environment on the machine that runs the stream:
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r cleanroom/requirements.txt
+pip install -r internal/cleanroom/requirements.txt
 ```
 
 `oracledb` runs in thin mode, so no Oracle client libraries are needed.
@@ -84,31 +84,31 @@ pip install -r cleanroom/requirements.txt
 ## Configure
 
 ```bash
-cp cleanroom/config.example.yaml cleanroom/config.yaml
+cp internal/cleanroom/config.example.yaml internal/cleanroom/config.yaml
 export ORACLE_PASSWORD='...'
 export PGPASSWORD='...'
 ```
 
 Edit `config.yaml`: set connection fields, `schemas`, and (if needed)
 `sslrootcert`. By default state and logs go to
-`~/ora2pg-cdc/cleanroom/state` and `~/ora2pg-cdc/cleanroom/log`. Those paths
+`~/ora2pg-cdc/internal/cleanroom/state` and `~/ora2pg-cdc/internal/cleanroom/log`. Those paths
 are separate from the original tool's files.
 
 ## Run
 
 ```bash
 # stream changes (Ctrl+C stops cleanly)
-python cleanroom/ora_pg_stream.py --config cleanroom/config.yaml
+python internal/cleanroom/ora_pg_stream.py --config internal/cleanroom/config.yaml
 
 # one poll cycle only (useful for a first test or cron)
-python cleanroom/ora_pg_stream.py --config cleanroom/config.yaml --once
+python internal/cleanroom/ora_pg_stream.py --config internal/cleanroom/config.yaml --once
 
 # drain the foreign-key retry queue once, or keep watching it
-python cleanroom/pg_apply.py --config cleanroom/config.yaml
-python cleanroom/pg_apply.py --config cleanroom/config.yaml --watch
+python internal/cleanroom/pg_apply.py --config internal/cleanroom/config.yaml
+python internal/cleanroom/pg_apply.py --config internal/cleanroom/config.yaml --watch
 
 # show local state counters (no database connection)
-python cleanroom/pg_apply.py --config cleanroom/config.yaml --status
+python internal/cleanroom/pg_apply.py --config internal/cleanroom/config.yaml --status
 ```
 
 With no saved SCN, the stream starts at the current Oracle SCN and clears the
@@ -152,7 +152,7 @@ statements (they are quarantined because there is no safe key to use).
 ## Tests
 
 ```bash
-python -m pytest cleanroom/tests
+python -m pytest internal/cleanroom/tests
 ```
 
 The tests use fake database connections; they do not need Oracle or
