@@ -59,17 +59,17 @@ jobs:
           python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0 2>&1 | tee -a /tmp/pip.log
           python3 -m pytest -v internal/cleanroom/tests 2>&1 | tee /tmp/pytest.log
 
+      - name: Build RPM
+        run: |
+          set -o pipefail
+          bash packaging/build-rpm.sh 2>&1 | tee /tmp/build.log
+
       - name: Upload debug logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: debug-${{ matrix.distro }}
           path: /tmp/*.log
-
-      - name: Build RPM
-        run: |
-          set -o pipefail
-          bash packaging/build-rpm.sh 2>&1 | tee /tmp/build.log
 
       - name: Upload RPM
         if: success()
