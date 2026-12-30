@@ -172,7 +172,7 @@ The package creates the `orapgstream` user, installs the engine under
 `/opt/orapgstream/bin`. It also installs two systemd units:
 `orapgstream` (the stream) and `orapgstream-gui` (the web GUI).
 
-After install:
+After install, set the passwords and config:
 
 ```bash
 sudoedit /etc/orapgstream/orapgstream.env
@@ -182,6 +182,9 @@ sudo systemctl enable --now orapgstream-gui
 ```
 
 Open the GUI at `http://127.0.0.1:8765`.
+
+Credentials live only in `/etc/orapgstream/orapgstream.env` (mode 0600). Do not
+put passwords in `/etc/orapgstream/config.yaml`.
 
 ## Tests
 
