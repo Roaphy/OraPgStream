@@ -60,6 +60,8 @@ jobs:
           python3 -m pytest -v internal/cleanroom/tests 2>&1 | tee /tmp/pytest.log
 
       - name: Build RPM
+        env:
+          RPMBUILD_DIR: /tmp/rpmbuild
         run: |
           set -o pipefail
           bash packaging/build-rpm.sh 2>&1 | tee /tmp/build.log
