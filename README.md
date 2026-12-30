@@ -77,9 +77,18 @@ These steps are mandatory for accurate CDC
 
 # ▶️ Getting Started
 
-- download OraPgStream.tar.gz, PgApply.tar.gz & install.sh
-- bash install.sh
-- run `./OraPgStream`
+OraPgStream is simple to deploy. You do not need to build it from source or run any Python checks.
+
+1. Download `OraPgStream.tar.gz`, `PgApply.tar.gz` and `install.sh` from this repository.
+2. Run `bash install.sh`. The installer does all setup for you:
+   - checks and installs the needed system packages
+   - creates the Python virtual environment and installs the dependencies
+   - unpacks `OraPgStream.tar.gz` and `PgApply.tar.gz`
+   - initializes the SQLite state database
+   - asks for your Oracle and PostgreSQL connection details and schemas
+   - saves the configuration to `config/config.yaml`
+   - tests both connections
+3. Run `./OraPgStream`.
 ### ⚠️ Note: OraPgStream runs continuously as a live replication tool
 To stop replication safely, press `Ctrl+C`.
 
