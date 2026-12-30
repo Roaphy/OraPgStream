@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 48rem; }
+header h1 { margin-bottom: 0.25rem; }
+button { padding: 0.5rem 1rem; }
+pre { background: #f4f4f4; padding: 1rem; border-radius: 0.5rem; }

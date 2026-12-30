@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      PIP_BREAK_SYSTEM_PACKAGES: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install rpm tools
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      - name: Go tests
+        run: go test ./...
+
+      - name: Python tests
+        run: |
+          python3 -m pip install --break-system-packages -r internal/cleanroom/requirements.txt
+          python3 -m pip install --break-system-packages pytest==9.2.0
+          python3 -m pytest internal/cleanroom/tests
+
+      - name: Build RPM
+        env:
+          RPMBUILD_DIR: /tmp/rpmbuild
+        run: bash packaging/build-rpm.sh
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: /tmp/rpmbuild/RPMS/*/*.rpm
+          generate_release_notes: true

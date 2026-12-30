@@ -1,0 +1,19 @@
+[Unit]
+Description=OraPgStream CDC stream (Oracle to PostgreSQL)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orapgstream
+Group=orapgstream
+WorkingDirectory=/opt/orapgstream/engine
+EnvironmentFile=/etc/orapgstream/orapgstream.env
+ExecStart=/usr/bin/python3 /opt/orapgstream/engine/ora_pg_stream.py --config /etc/orapgstream/config.yaml
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

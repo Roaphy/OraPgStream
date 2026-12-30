@@ -1,0 +1,3 @@
+# Allow the orapgstream GUI process to control the stream service.
+orapgstream ALL=(root) NOPASSWD: /usr/bin/systemctl start orapgstream, /usr/bin/systemctl stop orapgstream, /usr/bin/systemctl restart orapgstream, /usr/bin/systemctl status orapgstream
+Defaults:orapgstream !requiretty

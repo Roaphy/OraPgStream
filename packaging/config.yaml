@@ -1,0 +1,30 @@
+# OraPgStream configuration installed by the orapgstream RPM.
+# Never write a password in this file. Put each password in an environment
+# variable named here and store the variables in /etc/orapgstream/orapgstream.env.
+#
+#   /etc/orapgstream/orapgstream.env:
+#     ORACLE_PASSWORD=...
+#     PGPASSWORD=...
+#
+# The stream service loads that file. Restart orapgstream after editing it.
+
+oracle:
+  host: oracle.example.local
+  port: 1521
+  service: ORCLPDB1
+  user: cdc_user
+  password_env: ORACLE_PASSWORD
+
+postgres:
+  host: pg.example.local
+  port: 5432
+  database: target_db
+  user: cdc_app
+  password_env: PGPASSWORD
+  sslmode: verify-full
+
+schemas:
+  - HR
+
+state_dir: /var/lib/orapgstream/state
+log_dir: /var/log/orapgstream
