@@ -22,7 +22,7 @@ administration and a Python CDC engine.
 %setup -q
 
 %build
-go build -o orapgstream-gui ./cmd/gui
+CGO_ENABLED=0 go build -o orapgstream-gui ./cmd/gui
 
 %install
 install -d %{buildroot}/opt/%{name}/bin
