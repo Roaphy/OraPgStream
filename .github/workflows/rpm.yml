@@ -67,7 +67,9 @@ jobs:
           path: /tmp/*.log
 
       - name: Build RPM
-        run: bash packaging/build-rpm.sh
+        run: |
+          set -o pipefail
+          bash packaging/build-rpm.sh 2>&1 | tee /tmp/build.log
 
       - name: Upload RPM
         if: success()
