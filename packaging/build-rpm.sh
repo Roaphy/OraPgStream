@@ -18,6 +18,6 @@ tar -czf "$TARBALL" \
 sed "s/^Version:.*/Version:        $VERSION/" "$ROOT/packaging/orapgstream.spec" \
     > "$RPMBUILD/SPECS/orapgstream.spec"
 
-rpmbuild -ba --nodeps "$RPMBUILD/SPECS/orapgstream.spec"
+rpmbuild -ba --nodeps --define "_topdir $RPMBUILD" "$RPMBUILD/SPECS/orapgstream.spec"
 
 echo "RPMs are in $RPMBUILD/RPMS"
