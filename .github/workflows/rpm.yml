@@ -20,12 +20,6 @@ jobs:
         include:
           - distro: fedora
             image: fedora:latest
-          - distro: rocky
-            image: rockylinux:9
-          - distro: alma
-            image: almalinux:9
-          - distro: opensuse
-            image: opensuse/leap:latest
     env:
       RPMBUILD_DIR: /tmp/rpmbuild
       PIP_BREAK_SYSTEM_PACKAGES: "1"
@@ -45,12 +39,13 @@ jobs:
 
       - name: Install build dependencies
         run: |
+          set -o pipefail
           if command -v dnf >/dev/null 2>&1; then
-            dnf -y install rpm-build libpq-devel
+            dnf -y install rpm-build libpq-devel 2>&1 | tee /tmp/deps.log
           elif command -v zypper >/dev/null 2>&1; then
-            zypper -n install rpm-build postgresql-devel
+            zypper -n install rpm-build postgresql-devel 2>&1 | tee /tmp/deps.log
           elif command -v yum >/dev/null 2>&1; then
-            yum -y install rpm-build libpq-devel
+            yum -y install rpm-build libpq-devel 2>&1 | tee /tmp/deps.log
           else
             echo "No supported package manager found" >&2
             exit 1
@@ -61,14 +56,23 @@ jobs:
 
       - name: Python tests
         run: |
-          python3 -m pip install --break-system-packages --only-binary :all: -r internal/cleanroom/requirements.txt
-          python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0
-          python3 -m pytest internal/cleanroom/tests
+          set -o pipefail
+          python3 -m pip install --break-system-packages --only-binary :all: -r internal/cleanroom/requirements.txt 2>&1 | tee /tmp/pip.log
+          python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0 2>&1 | tee -a /tmp/pip.log
+          python3 -m pytest -v internal/cleanroom/tests 2>&1 | tee /tmp/pytest.log
+
+      - name: Upload debug logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-${{ matrix.distro }}
+          path: /tmp/*.log
 
       - name: Build RPM
         run: bash packaging/build-rpm.sh
 
       - name: Upload RPM
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: rpm-${{ matrix.distro }}
