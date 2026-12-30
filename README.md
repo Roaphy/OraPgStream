@@ -37,7 +37,7 @@ OraPgStream reads committed `INSERT`, `UPDATE`, and `DELETE` changes for the con
 
 ```text
 cmd/gui/                   Go web GUI entry point
-internal/internal/cleanroom/        Supported Python implementation
+internal/cleanroom/        Supported Python implementation
   orapgstream/             Core modules (config, oracle, translate, applier, stream, state, models, logs)
   ora_pg_stream.py         OraPgStream entry point
   pg_apply.py              PgApply retry worker entry point
@@ -50,7 +50,7 @@ web/                       HTML, CSS and JavaScript assets for the GUI
 
 The legacy `install.sh`, root `DmlGenerator.py` and the `OraPgStream.tar.gz` /
 `PgApply.tar.gz` download-and-install flow are removed. Use the Go web GUI
-and the `internal/internal/cleanroom/` commands below.
+and the `internal/cleanroom/` commands below.
 
 ## Go web GUI
 
@@ -64,16 +64,15 @@ go build -o orapgstream ./cmd/gui
 ./orapgstream
 ```
 
-Open `http://127.0.0.1:8765`. Set `PORT` to change the port and `WEB_DIR` to
-point at a different asset directory.
+Open `http://127.0.0.1:8765`. Set `PORT` to change the port. The web assets are embedded in the binary.
 
-The GUI invokes the Python implementation in `internal/internal/cleanroom/` and the
+The GUI invokes the Python implementation in `internal/cleanroom/` and the
 demo workload generator in `internal/dml/` when needed. Python 3.10+ must be
 available on the host.
 
 ## Prerequisites
 
-- Python 3.10+ and the packages in [`internal/internal/cleanroom/requirements.txt`](internal/internal/cleanroom/requirements.txt): `oracledb`, `psycopg2-binary`, `PyYAML`, `sqlglot`
+- Python 3.10+ and the packages in [`internal/cleanroom/requirements.txt`](internal/cleanroom/requirements.txt): `oracledb`, `psycopg2-binary`, `PyYAML`, `sqlglot`
 - An accessible Oracle Database with LogMiner enabled (see below)
 - An accessible PostgreSQL database
 - An initial data load: OraPgStream does not do the initial load. Use a copy tool such as `ora2pg` for the schema and initial data, then use OraPgStream for ongoing changes.
@@ -117,7 +116,7 @@ Edit `internal/cleanroom/config.yaml`: set the connection fields, `schemas`, and
 
 - Passwords come only from environment variables named by `password_env`. A literal `password` key in the YAML stops startup with an error.
 - `sslmode` may be `require`, `verify-ca`, or `verify-full` (default `verify-full`). `prefer`, `allow`, and `disable` are refused.
-- By default, state and logs go to `~/ora2pg-cdc/internal/internal/cleanroom/state` and `~/ora2pg-cdc/internal/internal/cleanroom/log`.
+- By default, state and logs go to `~/ora2pg-cdc/internal/cleanroom/state` and `~/ora2pg-cdc/internal/cleanroom/log`.
 
 ## Run
 
