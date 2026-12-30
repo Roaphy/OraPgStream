@@ -1,0 +1,6 @@
+# Copyright 2026 Mustafa Hassan
+# Licensed under the Apache License, Version 2.0. See ../LICENSE.
+oracledb==26.2.0
+psycopg2-binary==2.9.13
+PyYAML==6.0.5
+sqlglot==30.41.0

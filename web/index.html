@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OraPgStream</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <h1>OraPgStream</h1>
+    <p>Oracle to PostgreSQL change data capture.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Health</h2>
+      <button id="health">Check health</button>
+      <pre id="healthOut"></pre>
+    </section>
+    <section>
+      <h2>Status</h2>
+      <button id="status">Load status</button>
+      <pre id="statusOut"></pre>
+    </section>
+    <section>
+      <h2>Service</h2>
+      <button id="svcState">Service state</button>
+      <button id="svcStart">Start</button>
+      <button id="svcStop">Stop</button>
+      <button id="svcRestart">Restart</button>
+      <pre id="svcOut"></pre>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

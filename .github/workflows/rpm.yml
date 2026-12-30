@@ -1,0 +1,81 @@
+name: RPM build
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build RPM (${{ matrix.distro }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: fedora
+            image: fedora:latest
+    env:
+      RPMBUILD_DIR: /tmp/rpmbuild
+      PIP_BREAK_SYSTEM_PACKAGES: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          set -o pipefail
+          if command -v dnf >/dev/null 2>&1; then
+            dnf -y install rpm-build libpq-devel python3 python3-pip openssl 2>&1 | tee /tmp/deps.log
+          elif command -v zypper >/dev/null 2>&1; then
+            zypper -n install rpm-build postgresql-devel python3 python3-pip openssl 2>&1 | tee /tmp/deps.log
+          elif command -v yum >/dev/null 2>&1; then
+            yum -y install rpm-build libpq-devel python3 python3-pip openssl 2>&1 | tee /tmp/deps.log
+          else
+            echo "No supported package manager found" >&2
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Go tests
+        run: go test ./...
+
+      - name: Python version
+        run: python3 --version
+
+      - name: Python tests
+        run: |
+          set -o pipefail
+          python3 -m pip install --break-system-packages --only-binary :all: -r internal/cleanroom/requirements.txt 2>&1 | tee /tmp/pip.log
+          python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0 2>&1 | tee -a /tmp/pip.log
+          python3 -m pytest -v internal/cleanroom/tests 2>&1 | tee /tmp/pytest.log
+
+      - name: Build RPM
+        env:
+          RPMBUILD_DIR: /tmp/rpmbuild
+        run: |
+          set -o pipefail
+          bash packaging/build-rpm.sh 2>&1 | tee /tmp/build.log
+
+      - name: Upload debug logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-${{ matrix.distro }}
+          path: /tmp/*.log
+
+      - name: Upload RPM
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm-${{ matrix.distro }}
+          path: /tmp/rpmbuild/RPMS/*/*.rpm

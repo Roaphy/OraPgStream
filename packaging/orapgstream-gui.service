@@ -1,0 +1,21 @@
+[Unit]
+Description=OraPgStream web GUI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orapgstream
+Group=orapgstream
+Environment=ORAPGSTREAM_CONFIG=/etc/orapgstream/config.yaml
+Environment=ORAPGSTREAM_PYTHON=/usr/bin/python3
+Environment=ORAPGSTREAM_ENGINE_DIR=/opt/orapgstream/engine
+Environment=ORAPGSTREAM_SERVICE=orapgstream
+ExecStart=/opt/orapgstream/bin/orapgstream-gui
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
