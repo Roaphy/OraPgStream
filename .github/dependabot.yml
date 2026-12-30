@@ -16,11 +16,3 @@ updates:
       github-actions:
         patterns:
           - "*"
-
-  - package-ecosystem: pip
-    directory: /cleanroom
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: build
