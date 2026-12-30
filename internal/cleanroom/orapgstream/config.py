@@ -27,9 +27,9 @@ from typing import Any
 
 import yaml
 
-DEFAULT_CONFIG_PATH = Path("~/ora2pg-cdc/cleanroom/config/config.yaml")
-DEFAULT_STATE_DIR = Path("~/ora2pg-cdc/cleanroom/state")
-DEFAULT_LOG_DIR = Path("~/ora2pg-cdc/cleanroom/log")
+DEFAULT_CONFIG_PATH = Path("~/ora2pg-cdc/cleanroom/config/config.yaml").expanduser()
+DEFAULT_STATE_DIR = Path("~/ora2pg-cdc/cleanroom/state").expanduser()
+DEFAULT_LOG_DIR = Path("~/ora2pg-cdc/cleanroom/log").expanduser()
 
 DEFAULT_ORACLE_PASSWORD_ENV = "ORACLE_PASSWORD"
 DEFAULT_PG_PASSWORD_ENV = "PGPASSWORD"
