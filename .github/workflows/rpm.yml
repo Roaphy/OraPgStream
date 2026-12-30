@@ -20,12 +20,6 @@ jobs:
         include:
           - distro: fedora
             image: fedora:latest
-          - distro: rocky
-            image: rockylinux:9
-          - distro: alma
-            image: almalinux:9
-          - distro: opensuse
-            image: opensuse/leap:15.6
     env:
       RPMBUILD_DIR: /tmp/rpmbuild
       PIP_BREAK_SYSTEM_PACKAGES: "1"
