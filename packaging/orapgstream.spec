@@ -1,3 +1,5 @@
+%global debug_package %{nil}
+
 Name:           orapgstream
 Version:        2.3
 Release:        1%{?dist}
