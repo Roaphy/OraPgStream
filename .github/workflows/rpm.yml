@@ -27,6 +27,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install build dependencies
+        run: |
+          set -o pipefail
+          if command -v dnf >/dev/null 2>&1; then
+            dnf -y install rpm-build libpq-devel openssl openssl-devel 2>&1 | tee /tmp/deps.log
+          elif command -v zypper >/dev/null 2>&1; then
+            zypper -n install rpm-build postgresql-devel openssl libopenssl-devel 2>&1 | tee /tmp/deps.log
+          elif command -v yum >/dev/null 2>&1; then
+            yum -y install rpm-build libpq-devel openssl openssl-devel 2>&1 | tee /tmp/deps.log
+          else
+            echo "No supported package manager found" >&2
+            exit 1
+          fi
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -37,19 +51,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install build dependencies
-        run: |
-          set -o pipefail
-          if command -v dnf >/dev/null 2>&1; then
-            dnf -y install rpm-build libpq-devel 2>&1 | tee /tmp/deps.log
-          elif command -v zypper >/dev/null 2>&1; then
-            zypper -n install rpm-build postgresql-devel 2>&1 | tee /tmp/deps.log
-          elif command -v yum >/dev/null 2>&1; then
-            yum -y install rpm-build libpq-devel 2>&1 | tee /tmp/deps.log
-          else
-            echo "No supported package manager found" >&2
-            exit 1
-          fi
+      - name: Verify Python SSL
+        run: python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"
 
       - name: Go tests
         run: go test ./...
