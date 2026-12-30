@@ -17,14 +17,9 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git clone --depth 1 https://github.com/${{ github.repository }}.git .
-            git fetch --depth 1 origin pull/${{ github.event.pull_request.number }}/head:pr
-            git checkout pr
-          else
-            git clone --depth 1 --branch "${{ github.ref_name }}" https://github.com/${{ github.repository }}.git .
-          fi
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
       - name: Go version
         run: go version
       - name: Format check
