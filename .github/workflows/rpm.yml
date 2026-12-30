@@ -46,11 +46,11 @@ jobs:
       - name: Install build dependencies
         run: |
           if command -v dnf >/dev/null 2>&1; then
-            dnf -y install rpm-build sqlite sudo systemd
+            dnf -y install rpm-build libpq-devel
           elif command -v zypper >/dev/null 2>&1; then
-            zypper -n install rpm-build sqlite3 sudo systemd
+            zypper -n install rpm-build postgresql-devel
           elif command -v yum >/dev/null 2>&1; then
-            yum -y install rpm-build sqlite sudo systemd
+            yum -y install rpm-build libpq-devel
           else
             echo "No supported package manager found" >&2
             exit 1
@@ -61,8 +61,8 @@ jobs:
 
       - name: Python tests
         run: |
-          python3 -m pip install --break-system-packages -r internal/cleanroom/requirements.txt
-          python3 -m pip install --break-system-packages pytest==9.2.0
+          python3 -m pip install --break-system-packages --only-binary :all: -r internal/cleanroom/requirements.txt
+          python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0
           python3 -m pytest internal/cleanroom/tests
 
       - name: Build RPM

@@ -34,8 +34,8 @@ jobs:
 
       - name: Python tests
         run: |
-          python3 -m pip install --break-system-packages -r internal/cleanroom/requirements.txt
-          python3 -m pip install --break-system-packages pytest==9.2.0
+          python3 -m pip install --break-system-packages --only-binary :all: -r internal/cleanroom/requirements.txt
+          python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0
           python3 -m pytest internal/cleanroom/tests
 
       - name: Build RPM
