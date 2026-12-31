@@ -83,6 +83,7 @@ jobs:
           echo ok "$@"
           EOF
           chmod 0755 /tmp/gui-stub/sudo /tmp/gui-stub/systemctl
+          chmod 0777 /tmp/gui-stub
           runuser -u orapgstream -- env \
             PORT=8765 \
             PATH=/tmp/gui-stub:$PATH \
@@ -113,7 +114,7 @@ jobs:
             out=$(curl -sf -X POST http://127.0.0.1:8765/api/service/$action)
             echo "$action: $out" | tee -a /tmp/gui-test.log
             echo "$out" | grep -q '"result":"ok"'
-            grep -q "-n systemctl $action orapgstream" /tmp/gui-stub/calls.log
+            grep -q -- "-n systemctl $action orapgstream" /tmp/gui-stub/calls.log
           done
           echo "GUI endpoint checks passed" | tee -a /tmp/gui-test.log
 
