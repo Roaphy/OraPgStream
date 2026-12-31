@@ -66,12 +66,65 @@ jobs:
           set -o pipefail
           bash packaging/build-rpm.sh 2>&1 | tee /tmp/build.log
 
+      - name: Test GUI endpoints on Fedora
+        run: |
+          set -o pipefail
+          dnf -y install --nodeps /tmp/rpmbuild/RPMS/*/*.rpm 2>&1 | tee /tmp/gui-install.log
+          mkdir -p /tmp/gui-stub
+          cat > /tmp/gui-stub/sudo <<'EOF'
+          #!/bin/sh
+          printf '%s\n' "$*" >> /tmp/gui-stub/calls.log
+          shift
+          exec "$@"
+          EOF
+          cat > /tmp/gui-stub/systemctl <<'EOF'
+          #!/bin/sh
+          if [ "$1" = "is-active" ]; then echo active; exit 0; fi
+          echo ok "$@"
+          EOF
+          chmod 0755 /tmp/gui-stub/sudo /tmp/gui-stub/systemctl
+          runuser -u orapgstream -- env \
+            PORT=8765 \
+            PATH=/tmp/gui-stub:$PATH \
+            ORAPGSTREAM_CONFIG=/etc/orapgstream/config.yaml \
+            ORAPGSTREAM_PYTHON=/usr/bin/python3 \
+            ORAPGSTREAM_ENGINE_DIR=/opt/orapgstream/engine \
+            ORAPGSTREAM_SERVICE=orapgstream \
+            /opt/orapgstream/bin/orapgstream-gui > /tmp/gui.log 2>&1 &
+          GUI_PID=$!
+          trap 'kill $GUI_PID 2>/dev/null || true' EXIT
+          up=0
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8765/api/health >/dev/null; then up=1; break; fi
+            sleep 1
+          done
+          if [ "$up" != 1 ]; then cat /tmp/gui.log >&2; exit 1; fi
+          health=$(curl -sf http://127.0.0.1:8765/api/health)
+          status=$(curl -sf http://127.0.0.1:8765/api/status)
+          svc=$(curl -sf http://127.0.0.1:8765/api/service)
+          echo "health: $health" | tee /tmp/gui-test.log
+          echo "status: $status" | tee -a /tmp/gui-test.log
+          echo "service: $svc" | tee -a /tmp/gui-test.log
+          echo "$health" | grep -q '"status":"ok"'
+          echo "$status" | grep -q '"status":"ok"'
+          echo "$status" | grep -q 'applied_commits'
+          echo "$svc" | grep -q '"state":"active"'
+          for action in start stop restart; do
+            out=$(curl -sf -X POST http://127.0.0.1:8765/api/service/$action)
+            echo "$action: $out" | tee -a /tmp/gui-test.log
+            echo "$out" | grep -q '"result":"ok"'
+            grep -q "-n systemctl $action orapgstream" /tmp/gui-stub/calls.log
+          done
+          echo "GUI endpoint checks passed" | tee -a /tmp/gui-test.log
+
       - name: Upload debug logs
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: debug-${{ matrix.distro }}
-          path: /tmp/*.log
+          path: |
+            /tmp/*.log
+            /tmp/gui-stub/calls.log
 
       - name: Upload RPM
         if: success()

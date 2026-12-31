@@ -140,7 +140,7 @@ def _port(
 
 
 def _read_password(
-    section: dict[str, Any], where: str, default_env: str
+    section: dict[str, Any], where: str, default_env: str, require_value: bool = True
 ) -> tuple[str, str]:
     """Return (env var name, secret). A literal password key is refused."""
     for forbidden in ("password", "passwd", "pwd", "secret"):
@@ -155,8 +155,8 @@ def _read_password(
             f"{where}.password_env must be a non-empty environment variable name"
         )
     env_name = env_name.strip()
-    value = os.environ.get(env_name)
-    if not value:
+    value = os.environ.get(env_name, "")
+    if require_value and not value:
         raise _fail(
             f"environment variable {env_name} is not set or empty (needed for {where})"
         )
@@ -176,7 +176,9 @@ def _positive_int(section: dict[str, Any], key: str, default: int) -> int:
     return value
 
 
-def load_config(path: str | os.PathLike[str] | None = None) -> AppConfig:
+def load_config(
+    path: str | os.PathLike[str] | None = None, *, require_secrets: bool = True
+) -> AppConfig:
     config_path = Path(path).expanduser() if path is not None else DEFAULT_CONFIG_PATH
     try:
         text = config_path.read_text(encoding="utf-8")
@@ -196,7 +198,7 @@ def load_config(path: str | os.PathLike[str] | None = None) -> AppConfig:
     if not isinstance(oracle_raw, dict):
         raise _fail("config.oracle must be a mapping")
     oracle_env, oracle_password = _read_password(
-        oracle_raw, "oracle", DEFAULT_ORACLE_PASSWORD_ENV
+        oracle_raw, "oracle", DEFAULT_ORACLE_PASSWORD_ENV, require_secrets
     )
     _check_keys(oracle_raw, _ORACLE_KEYS, "oracle")
     oracle_dsn = _optional_text(oracle_raw, "dsn", "oracle")
@@ -223,7 +225,9 @@ def load_config(path: str | os.PathLike[str] | None = None) -> AppConfig:
     pg_raw = data.get("postgres")
     if not isinstance(pg_raw, dict):
         raise _fail("config.postgres must be a mapping")
-    pg_env, pg_password = _read_password(pg_raw, "postgres", DEFAULT_PG_PASSWORD_ENV)
+    pg_env, pg_password = _read_password(
+        pg_raw, "postgres", DEFAULT_PG_PASSWORD_ENV, require_secrets
+    )
     _check_keys(pg_raw, _PG_KEYS, "postgres")
     sslmode = pg_raw.get("sslmode", "verify-full")
     if not isinstance(sslmode, str) or sslmode not in _ALLOWED_SSLMODES:
