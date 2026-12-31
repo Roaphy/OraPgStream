@@ -15,6 +15,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"io/fs"
 	"log"
@@ -22,9 +23,22 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 
 	webassets "github.com/Roaphy/OraPgStream"
 )
+
+const cmdTimeout = 15 * time.Second
+
+var serviceStates = map[string]bool{
+	"active":       true,
+	"inactive":     true,
+	"failed":       true,
+	"activating":   true,
+	"deactivating": true,
+	"reloading":    true,
+	"unknown":      true,
+}
 
 func envOr(key, def string) string {
 	if v := os.Getenv(key); v != "" {
@@ -34,7 +48,9 @@ func envOr(key, def string) string {
 }
 
 func runCmd(name string, args ...string) (string, error) {
-	cmd := exec.Command(name, args...)
+	ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, name, args...)
 	out, err := cmd.CombinedOutput()
 	return string(out), err
 }
@@ -70,9 +86,9 @@ func newHandler() http.Handler {
 
 	mux.HandleFunc("/api/service", func(w http.ResponseWriter, r *http.Request) {
 		svc := envOr("ORAPGSTREAM_SERVICE", "orapgstream")
-		out, err := runCmd("systemctl", "is-active", svc)
+		out, _ := runCmd("systemctl", "is-active", svc)
 		state := strings.TrimSpace(out)
-		if err != nil && state == "" {
+		if !serviceStates[state] {
 			state = "unknown"
 		}
 		writeJSON(w, http.StatusOK, map[string]string{"service": svc, "state": state})
@@ -89,7 +105,7 @@ func newHandler() http.Handler {
 			return
 		}
 		svc := envOr("ORAPGSTREAM_SERVICE", "orapgstream")
-		out, err := runCmd("sudo", "systemctl", action, svc)
+		out, err := runCmd("sudo", "-n", "systemctl", action, svc)
 		if err != nil {
 			writeJSON(w, http.StatusOK, map[string]string{"action": action, "result": "error", "output": out, "error": err.Error()})
 			return

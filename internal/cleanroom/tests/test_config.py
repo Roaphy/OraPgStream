@@ -104,6 +104,16 @@ def test_missing_environment_variable(tmp_path, monkeypatch):
     assert "oracle-secret" not in str(info.value)
 
 
+def test_status_mode_does_not_need_secrets(tmp_path, monkeypatch):
+    path = write_config(tmp_path, monkeypatch)
+    monkeypatch.delenv("TEST_ORA_PW")
+    monkeypatch.delenv("TEST_PG_PW")
+    cfg = load_config(path, require_secrets=False)
+    assert cfg.oracle.password == ""
+    assert cfg.postgres.password == ""
+    assert cfg.schemas == ("HR",)
+
+
 def test_literal_password_is_refused(tmp_path, monkeypatch):
     path = write_config(tmp_path, monkeypatch, oracle={"password": "plain-text-secret"})
     with pytest.raises(ConfigError) as info:

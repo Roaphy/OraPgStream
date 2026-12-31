@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        cfg = load_config(args.config)
+        cfg = load_config(args.config, require_secrets=not args.status)
     except ConfigError as exc:
         print(f"config error: {exc}", file=sys.stderr)
         return 2
@@ -75,12 +75,12 @@ def main(argv: list[str] | None = None) -> int:
         print("config error: --limit must be at least 1", file=sys.stderr)
         return 2
 
-    loggers = setup_logging(cfg.log_dir)
     state = StateStore(cfg.state_dir / "state.db")
     try:
         if args.status:
             print(json.dumps(state.status(), sort_keys=True))
             return 0
+        loggers = setup_logging(cfg.log_dir)
         applier = PgApplier(
             cfg.postgres,
             state,
