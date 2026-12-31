@@ -69,7 +69,7 @@ jobs:
       - name: Test GUI endpoints on Fedora
         run: |
           set -o pipefail
-          dnf -y install --nodeps /tmp/rpmbuild/RPMS/*/*.rpm 2>&1 | tee /tmp/gui-install.log
+          rpm -ivh --nodeps /tmp/rpmbuild/RPMS/*/*.rpm 2>&1 | tee /tmp/gui-install.log
           mkdir -p /tmp/gui-stub
           cat > /tmp/gui-stub/sudo <<'EOF'
           #!/bin/sh
