@@ -37,5 +37,5 @@ jobs:
         run: go test ./...
       - name: Python cleanroom tests
         run: |
-          python3 -m pip install -r internal/cleanroom/requirements.txt pytest==9.2.0
+          python3 -m pip install --require-hashes -r internal/cleanroom/requirements-ci.txt
           python3 -m pytest internal/cleanroom/tests
