@@ -1,10 +1,9 @@
-<img src="docs/brand/icon.svg" width="96" alt="OraPgStream icon" />
-
-# OraPgStream
-
-**OraPgStream** is a lightweight, agentless Change Data Capture (CDC) tool that streams data changes from **Oracle** to **PostgreSQL** in near real time using LogMiner.
-
-A [Roaphy](https://github.com/Roaphy) tool.
+<div align="center">
+  <img src="docs/brand/icon.png" width="88" alt="OraPgStream icon">
+  <h1>OraPgStream</h1>
+  <p><em>OraPgStream is a lightweight, agentless Change Data Capture (CDC) tool that streams data changes from Oracle to PostgreSQL in near real time using LogMiner.</em></p>
+  <p><sub>A <a href="https://github.com/Roaphy">Roaphy</a> tool</sub></p>
+</div>
 
 OraPgStream runs in your own environment. It needs only your Oracle and PostgreSQL databases and has no external streaming services.
 
