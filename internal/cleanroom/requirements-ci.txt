@@ -2,6 +2,8 @@
 # Licensed under the Apache License, Version 2.0. See ../LICENSE.
 #
 # Hash-locked CI requirements: runtime packages plus pytest.
+# Regenerate from the repository root when requirements change:
+# { cat internal/cleanroom/requirements.txt; echo 'pytest==9.2.0'; } | uv pip compile --generate-hashes --universal --python-version 3.10 --no-header - --output-file internal/cleanroom/requirements-ci.txt
 cffi==2.1.1 ; platform_python_implementation != 'PyPy' \
     --hash=sha256:046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e \
     --hash=sha256:06c72bb76605a4b0cd0aad6930b69d4baf7dd5d806cfc409b824191099700e66 \
@@ -235,7 +237,6 @@ oracledb==26.2.0 \
     --hash=sha256:f8c455046d81517a3846a8b4362105fc06e50da3dc096da7fea554c551f4dd13 \
     --hash=sha256:fa7281713cb4ac93e579b7cf456301f4727526e4caca2344213499c26ea67976 \
     --hash=sha256:fdded139dc1bb26c872bf7f5adc0eac9e886a18214e70ba4a098e37c115df0d8
-    # via -r C:/Users/AHMEDH~1/AppData/Local/Temp/tmp.YCqXEs7plo/ci.in
 packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 \
     --hash=sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a
@@ -312,7 +313,6 @@ psycopg2-binary==2.9.13 \
     --hash=sha256:f4cdfe41149dcc5583a3b7a2f0ad433f75bb3afd1c7a7332e63df89b05e34666 \
     --hash=sha256:f818161d2302b3b3e9c75d5a1d0a5c5679e92e45cfec6432b9d5432dde5ff1f1 \
     --hash=sha256:feb7b1856f6ca805cc0e08739858f6cdfed8ce903390126af30343c62899a389
-    # via -r C:/Users/AHMEDH~1/AppData/Local/Temp/tmp.YCqXEs7plo/ci.in
 pycparser==3.11 ; python_full_version < '3.11' and implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' \
     --hash=sha256:51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80 \
     --hash=sha256:d875f09c3507d00e1aba0eecc6dcadc1352f30fff09dc6bff2f1c2935e97c2bc
@@ -328,7 +328,6 @@ pygments==2.21.1 \
 pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588 \
     --hash=sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b
-    # via -r C:/Users/AHMEDH~1/AppData/Local/Temp/tmp.YCqXEs7plo/ci.in
 pyyaml==6.0.5 \
     --hash=sha256:00c1e74dbc5ce2b78be70ec547d311b31b7598f8eb5b0375a5925431f7e6e71b \
     --hash=sha256:01bc28a0460b74fb5125d953cb8fcbccb5ecf56e8d8774d9f0f9e9e366181fb5 \
@@ -405,11 +404,9 @@ pyyaml==6.0.5 \
     --hash=sha256:f647603562ec4d26b4a0af1d4126809e9e5ab876664d187d1fc0021fa75a9ff9 \
     --hash=sha256:f7e4db8e8cc1b38cdbf6cc86f0908b3c274fa72c069ddd883eccd85161d79cc2 \
     --hash=sha256:ffdb7956c5bca882b520fa9c5a1e48393211028b32bd2220b10f26d001d7ae03
-    # via -r C:/Users/AHMEDH~1/AppData/Local/Temp/tmp.YCqXEs7plo/ci.in
 sqlglot==30.41.0 \
     --hash=sha256:82c34854caa8a70e8d7eb0527fed35a093a0625caa88537dee4ef9bee3d82fec \
     --hash=sha256:fe974bf4560d68a748c2defe14eba2873af6308a16fb43aa482d7539d86ae502
-    # via -r C:/Users/AHMEDH~1/AppData/Local/Temp/tmp.YCqXEs7plo/ci.in
 tomli==2.5.0 ; python_full_version < '3.11' \
     --hash=sha256:069435bd5480429b98c5e5afb02ab21c219b6f0064680671c6dc0d46817346ea \
     --hash=sha256:0dc598040da8d42cf20f0be588ed7004f46db12a0ac6c32e03a59dccedaaadcd \
