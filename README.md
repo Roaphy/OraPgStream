@@ -2,6 +2,13 @@
   <img src="docs/brand/icon.png" width="88" alt="OraPgStream icon">
   <h1>OraPgStream</h1>
   <p><em>OraPgStream is a lightweight, agentless Change Data Capture (CDC) tool that streams data changes from Oracle to PostgreSQL in near real time using LogMiner.</em></p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License: Apache-2.0"></a>
+    <a href="https://github.com/Roaphy/OraPgStream/actions/workflows/go.yml"><img src="https://img.shields.io/github/actions/workflow/status/Roaphy/OraPgStream/go.yml?style=flat-square&amp;label=Go%20CI&amp;logo=github" alt="Go CI"></a>
+    <a href="https://github.com/Roaphy/OraPgStream/actions/workflows/roaphy-gate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Roaphy/OraPgStream/roaphy-gate.yml?style=flat-square&amp;label=gate&amp;logo=github" alt="gate"></a>
+    <a href="https://github.com/Roaphy/OraPgStream/actions/workflows/rpm.yml"><img src="https://img.shields.io/github/actions/workflow/status/Roaphy/OraPgStream/rpm.yml?style=flat-square&amp;label=RPM%20build&amp;logo=github" alt="RPM build"></a>
+    <a href="https://scorecard.dev/viewer/?uri=github.com/Roaphy/OraPgStream"><img src="https://api.scorecard.dev/projects/github.com/Roaphy/OraPgStream/badge" alt="OpenSSF Scorecard"></a>
+  </p>
   <p><sub>A <a href="https://github.com/Roaphy">Roaphy</a> tool</sub></p>
 </div>
 
