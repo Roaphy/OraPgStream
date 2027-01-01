@@ -1,5 +1,124 @@
-:root { color-scheme: light dark; }
-body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 48rem; }
-header h1 { margin-bottom: 0.25rem; }
-button { padding: 0.5rem 1rem; }
-pre { background: #f4f4f4; padding: 1rem; border-radius: 0.5rem; }
+:root {
+  color-scheme: light dark;
+  --brand: #1C1F26;
+  --accent: #A9D4FF;
+  --on-brand: #FFFFFF;
+  --page: #F6F7F9;
+  --card: #FFFFFF;
+  --text: #1C1F26;
+  --muted: #526071;
+  --link: #1F5F8F;
+  --fail: #B3261E;
+  --review: #8F4E00;
+  --pass: #0B6B61;
+  --border: #D8DEE6;
+  --code-bg: #EEF1F5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14161B;
+    --card: #1C1F26;
+    --text: #F1F4F9;
+    --muted: #AEB8C8;
+    --link: #A9D4FF;
+    --fail: #FF9C92;
+    --review: #F5A84B;
+    --pass: #6FD0C0;
+    --border: #2C323E;
+    --code-bg: #14161B;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.topbar {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-bottom: 1px solid #2C323E;
+  padding: 1rem 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.brand-icon {
+  display: block;
+  border-radius: 6px;
+  flex: none;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.topbar p {
+  margin: 0.2rem 0 0;
+  color: #AEB8C8;
+  font-size: 0.9rem;
+}
+
+main {
+  max-width: 48rem;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+section h2 {
+  margin-top: 0;
+}
+
+a {
+  color: var(--link);
+}
+
+button {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--link);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow: auto;
+}
