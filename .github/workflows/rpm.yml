@@ -25,7 +25,7 @@ jobs:
       PIP_BREAK_SYSTEM_PACKAGES: "1"
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build dependencies
         run: |
@@ -42,7 +42,7 @@ jobs:
           fi
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.22"
 
@@ -55,8 +55,7 @@ jobs:
       - name: Python tests
         run: |
           set -o pipefail
-          python3 -m pip install --break-system-packages --only-binary :all: -r internal/cleanroom/requirements.txt 2>&1 | tee /tmp/pip.log
-          python3 -m pip install --break-system-packages --only-binary :all: pytest==9.2.0 2>&1 | tee -a /tmp/pip.log
+          python3 -m pip install --break-system-packages --only-binary :all: --require-hashes -r internal/cleanroom/requirements-ci.txt 2>&1 | tee /tmp/pip.log
           python3 -m pytest -v internal/cleanroom/tests 2>&1 | tee /tmp/pytest.log
 
       - name: Build RPM
@@ -120,7 +119,7 @@ jobs:
 
       - name: Upload debug logs
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: debug-${{ matrix.distro }}
           path: |
@@ -129,7 +128,7 @@ jobs:
 
       - name: Upload RPM
         if: success()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rpm-${{ matrix.distro }}
           path: /tmp/rpmbuild/RPMS/*/*.rpm
