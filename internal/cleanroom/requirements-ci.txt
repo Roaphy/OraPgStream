@@ -3,7 +3,7 @@
 #
 # Hash-locked CI requirements: runtime packages plus pytest.
 # Regenerate from the repository root when requirements change:
-# { cat internal/cleanroom/requirements.txt; echo 'pytest==9.2.0'; } | uv pip compile --generate-hashes --universal --python-version 3.10 --no-header - --output-file internal/cleanroom/requirements-ci.txt
+# { head -n 6 internal/cleanroom/requirements-ci.txt; { cat internal/cleanroom/requirements.txt; echo 'pytest==9.2.0'; } | uv pip compile --generate-hashes --universal --python-version 3.10 --no-header -; } > internal/cleanroom/requirements-ci.tmp && mv internal/cleanroom/requirements-ci.tmp internal/cleanroom/requirements-ci.txt
 cffi==2.1.1 ; platform_python_implementation != 'PyPy' \
     --hash=sha256:046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e \
     --hash=sha256:06c72bb76605a4b0cd0aad6930b69d4baf7dd5d806cfc409b824191099700e66 \
