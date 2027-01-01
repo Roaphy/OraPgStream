@@ -207,5 +207,3 @@ The tests use fake database connections; they do not need Oracle or PostgreSQL.
 This project is licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 
 Copyright 2026 Mustafa Hassan.
-
-OraPgStream is maintained as a standalone repository in the Roaphy organization. It was originally published at `Desho-1/OraPgStream`.
