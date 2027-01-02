@@ -74,7 +74,7 @@ go build -o orapgstream ./cmd/gui
 ./orapgstream
 ```
 
-Open `http://127.0.0.1:8765`. Set `PORT` to change the port. The web assets are embedded in the binary.
+Open `http://127.0.0.1:8768`. Set `PORT` to change the port. The web assets are embedded in the binary.
 
 The GUI invokes the Python implementation in `internal/cleanroom/` and the
 demo workload generator in `internal/dml/` when needed. Python 3.10+ must be
@@ -191,7 +191,7 @@ sudo systemctl enable --now orapgstream
 sudo systemctl enable --now orapgstream-gui
 ```
 
-Open the GUI at `http://127.0.0.1:8765`.
+Open the GUI at `http://127.0.0.1:8768`.
 
 Credentials live only in `/etc/orapgstream/orapgstream.env` (mode 0600). Do not
 put passwords in `/etc/orapgstream/config.yaml`.
