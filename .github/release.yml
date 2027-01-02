@@ -1,0 +1,11 @@
+# Release notes configuration for Roaphy tool repositories.
+# Keep this file identical in every tool repository.
+# Standard: https://github.com/Roaphy/.github/blob/main/RELEASES.md
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+    authors:
+      - dependabot[bot]
+      - github-actions[bot]
+      - renovate[bot]
