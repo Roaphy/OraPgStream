@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -44,8 +47,37 @@ jobs:
           RPMBUILD_DIR: /tmp/rpmbuild
         run: bash packaging/build-rpm.sh
 
+      - name: Prepare release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          NOTES=".github/release-notes/${TAG}.md"
+          PREV="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
+          if [ -f "$NOTES" ]; then
+            python3 .github/scripts/release-body.py --validate "$NOTES"
+          fi
+          if [ -n "$PREV" ] && git log --format='%s%n%b' "${PREV}..${TAG}" | grep -qE '^[A-Za-z]+(\([^)]*\))?!:|BREAKING[ -]CHANGE'; then
+            if [ ! -f "$NOTES" ] || ! grep -q '^## Breaking changes$' "$NOTES"; then
+              echo "::error::breaking change commit found in ${PREV}..${TAG}, but ${NOTES} has no '## Breaking changes' section"
+              exit 1
+            fi
+          fi
+          if [ -n "$PREV" ]; then
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="$TAG" -f previous_tag_name="$PREV" --jq .body > "${RUNNER_TEMP}/generated-notes.md"
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="$TAG" --jq .body > "${RUNNER_TEMP}/generated-notes.md"
+          fi
+          python3 .github/scripts/release-body.py "$NOTES" "${RUNNER_TEMP}/generated-notes.md" "${RUNNER_TEMP}/release-body.md"
+          cat "${RUNNER_TEMP}/release-body.md"
+
       - name: Publish release assets
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
+          name: OraPgStream ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/release-body.md
           files: /tmp/rpmbuild/RPMS/*/*.rpm
-          generate_release_notes: true
