@@ -196,6 +196,20 @@ Open the GUI at `http://127.0.0.1:8768`.
 Credentials live only in `/etc/orapgstream/orapgstream.env` (mode 0600). Do not
 put passwords in `/etc/orapgstream/config.yaml`.
 
+## Upgrade
+
+Install the newer RPM over the old one and restart both services:
+
+```bash
+sudo yum localinstall ~/rpmbuild/RPMS/*/*.rpm
+sudo systemctl restart orapgstream orapgstream-gui
+```
+
+The config in `/etc/orapgstream` and the local state stay in place. If you run
+a GUI binary built from source instead, replace
+`/opt/orapgstream/bin/orapgstream-gui` with the new build and restart
+`orapgstream-gui`.
+
 ## Tests
 
 Install the runtime packages from [`internal/cleanroom/requirements.txt`](internal/cleanroom/requirements.txt) and the test dependency pinned in the `dev` extra of [`internal/cleanroom/pyproject.toml`](internal/cleanroom/pyproject.toml), then run:
