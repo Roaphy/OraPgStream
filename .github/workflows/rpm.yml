@@ -105,14 +105,14 @@ jobs:
           echo "health: $health" | tee /tmp/gui-test.log
           echo "status: $status" | tee -a /tmp/gui-test.log
           echo "service: $svc" | tee -a /tmp/gui-test.log
-          echo "$health" | grep -q '"status":"ok"'
-          echo "$status" | grep -q '"status":"ok"'
-          echo "$status" | grep -q 'applied_commits'
-          echo "$svc" | grep -q '"state":"active"'
+          grep -q '"status":"ok"' <<<"$health"
+          grep -q '"status":"ok"' <<<"$status"
+          grep -q 'applied_commits' <<<"$status"
+          grep -q '"state":"active"' <<<"$svc"
           for action in start stop restart; do
             out=$(curl -sf -X POST http://127.0.0.1:8768/api/service/$action)
             echo "$action: $out" | tee -a /tmp/gui-test.log
-            echo "$out" | grep -q '"result":"ok"'
+            grep -q '"result":"ok"' <<<"$out"
             grep -q -- "-n systemctl $action orapgstream" /tmp/gui-stub/calls.log
           done
           echo "GUI endpoint checks passed" | tee -a /tmp/gui-test.log
