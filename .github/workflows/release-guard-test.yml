@@ -1,0 +1,33 @@
+name: release-guard-test
+
+# Tests the shared Roaphy release guard from Roaphy/.github at the pinned commit:
+# (a) breaking marker + no Breaking changes section -> blocked
+# (b) breaking marker + Breaking changes section -> passes
+# (c) no breaking marker -> passes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: release-guard-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out Roaphy/.github at pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Roaphy/.github
+          ref: 20ddf21478a217523966d93ab9db21a62f6fe338
+          path: .roaphy-github
+          persist-credentials: false
+
+      - name: Test release guard
+        run: bash .roaphy-github/.github/scripts/test-release-guard.sh .roaphy-github/.github/scripts/release-guard.sh
